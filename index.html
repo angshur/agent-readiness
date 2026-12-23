@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Readiness: can AI agents find, read and act on your website?</title>
+<meta name="description" content="A free check. Scores your website out of 100 on how well ChatGPT, Claude, Perplexity and buying agents can find it, read it and act on it, ranks you against up to three competitors, and lists the fixes worth the most points.">
+<style>
+:root{--bg:#FBFAF7;--card:#FFFFFF;--ink:#1B1F2A;--body:#3C4354;--muted:#7A8193;--line:#E6E3DC;--accent:#2F5BEA;--soft:#EEF2FE;
+--c1:#2F5BEA;--c2:#C2410C;--c3:#7C3AED;--c4:#0F8A5F;--good:#0F8A5F;--warn:#B7791F;--bad:#C53030;
+--h:'Iowan Old Style','Charter','Georgia',serif;--b:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#12141A;--card:#1A1D25;--ink:#EEF0F5;--body:#C5CAD6;--muted:#8A91A2;--line:#2A2E39;--soft:#1E2740}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.55 var(--b)}
+.wrap{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1,h2,h3{font-family:var(--h);color:var(--ink);line-height:1.2}
+h1{font-size:40px;margin:0 0 12px}
+.lede{font-size:19px;max-width:680px}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:28px 0}
+.cat{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:12px 14px;font-size:14px}
+.cat b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.q{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:16px 18px;margin:12px 0}
+.q .dim{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--c);font-weight:600}
+.q h4{margin:6px 0 10px;color:var(--ink);font-size:16px;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opts button{font:inherit;font-size:14px;text-align:left;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--body);cursor:pointer}
+.opts button:hover{border-color:var(--c)}
+.opts button.on{background:var(--soft);border-color:var(--c);color:var(--ink);font-weight:600}
+.progress{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+#report{display:none;margin-top:36px}
+.grade{display:flex;gap:24px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.letter{font-family:var(--h);font-size:84px;line-height:1;color:var(--ink);min-width:90px;text-align:center}
+.score{font-size:15px;color:var(--muted)}
+.score b{font-size:28px;color:var(--ink)}
+.rows{margin:18px 0}
+.row{display:grid;grid-template-columns:110px 1fr 60px;gap:12px;align-items:center;margin:8px 0;font-size:15px}
+.row .t{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.row .t i{display:block;height:100%;background:var(--c)}
+.fix{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.fix .n{font-weight:700;color:var(--ink)}
+.fix .pts{float:right;font-size:13px;color:var(--good);font-weight:600}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.actions button{font:inherit;font-size:14px;padding:10px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.actions button.ghost{background:transparent;color:var(--accent)}
+.note{font-size:13px;color:var(--muted)}
+.context{background:var(--soft);border-radius:10px;padding:14px 16px;margin:16px 0;font-size:15px}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+a{color:var(--accent)}
+@media (max-width:700px){.cats,.opts{grid-template-columns:1fr 1fr}h1{font-size:30px}.grade{flex-direction:column;text-align:center}.row{grid-template-columns:90px 1fr 50px}}
+@media print{.progress,#questions,.actions,.intro-cats{display:none}#report{display:block}}
+
+.form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:28px 0}
+.form label{display:block;font-size:14px;color:var(--ink);font-weight:600;margin:0 0 6px}
+.form input{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.form .rivals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.form .hint{font-size:13px;color:var(--muted);margin:4px 0 14px}
+.go{font:inherit;font-size:16px;padding:12px 18px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer;margin-top:14px}
+.go[disabled]{opacity:.6;cursor:wait}
+.err{color:var(--bad);font-size:15px;margin-top:10px}
+table.cmp{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0;font-size:15px}
+table.cmp th,table.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+table.cmp th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.cmp tr.me td{background:var(--soft);font-weight:600;color:var(--ink)}
+.site{margin-top:34px}
+.site h3{margin:0 0 10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0}
+details summary{cursor:pointer;color:var(--ink);font-weight:600}
+.chk{display:grid;grid-template-columns:22px 1fr 60px;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.chk:last-child{border-bottom:0}
+.chk .ok{color:var(--good);font-weight:700}.chk .no{color:var(--bad);font-weight:700}
+.chk small{display:block;color:var(--muted)}
+.lead{background:var(--soft);border-radius:10px;padding:16px;margin:18px 0;display:none}
+.lead input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;width:min(340px,100%);background:var(--card);color:var(--ink)}
+.lead button{font:inherit;padding:10px 14px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer;margin-left:6px}
+@media (max-width:700px){.form .rivals{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Free tool · under a minute · open source</div>
+  <h1>Can AI agents find, read and act on your website?</h1>
+  <p class="lede">More buyers ask ChatGPT, Claude or Perplexity first, and agents are starting to book and buy for them. This checks your site the way those agents meet it, scores it out of 100, and ranks you against your competitors.</p>
+
+  <div class="cats" id="cats"></div>
+
+  <form class="form" id="f">
+    <label for="site">Your website</label>
+    <input id="site" placeholder="yourcompany.com" autocomplete="url" required>
+    <label style="margin-top:14px">Up to three competitors <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+    <div class="rivals"><input class="rv" placeholder="competitor1.com"><input class="rv" placeholder="competitor2.com"><input class="rv" placeholder="competitor3.com"></div>
+    <p class="hint">We read each site's public pages the way an agent does: about eight requests per site, no JavaScript run, nothing stored.</p>
+    <button class="go" id="go" type="submit">Check</button>
+    <div class="err" id="err"></div>
+  </form>
+
+  <section id="report" aria-live="polite">
+    <div id="cmp"></div>
+    <div id="sites"></div>
+    <div class="lead" id="lead">
+      <b style="color:var(--ink)">Want a note when we add checks?</b> Leave your email. We send the occasional update and nothing else.<br><br>
+      <input id="email" type="email" placeholder="you@company.com"><button id="send" type="button">Send</button>
+      <p class="note" id="leadMsg"></p>
+    </div>
+    <div class="actions">
+      <button id="copy">Copy a link to this result</button>
+      <button class="ghost" id="print">Print or save as PDF</button>
+    </div>
+    <p class="note" id="copied"></p>
+  </section>
+
+  <footer>
+    <p><b>How it scores.</b> Access 25, Readable 30, Findable 25, Actionable 20. Grades: A 90+, B 80+, C 70+, D 60+, F below 60. Blocking training bots (GPTBot, ClaudeBot, Google-Extended) is shown as a note and doesn't lower the score: it's a choice about training, not about being found. A site that refuses automated visitors scores 0, because agents are refused too.</p>
+    <p>Open source under the MIT licence: <a href="https://github.com/angshur/agent-readiness">github.com/angshur/agent-readiness</a>. Run it yourself with <code>python3 agent_readiness.py yoursite.com</code>. Part of a set with <a href="https://context-readiness.vercel.app">Context Readiness</a> and the <a href="https://measurement-maturity.vercel.app">Measurement Maturity Scorecard</a>. By Angshuman Rudra.</p>
+  </footer>
+</div>
+<script>
+const CATS=[["Access",25,"Can agents get in? robots.txt, speed, sitemap, llms.txt","var(--c1)"],["Readable",30,"Can they read it without running JavaScript? Titles and structured data","var(--c2)"],["Findable",25,"Can they find pricing, contact and about pages?","var(--c3)"],["Actionable",20,"Can they book, fill a form or start a purchase?","var(--c4)"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("cats").innerHTML=CATS.map(([n,p,t,c])=>`<div class="cat" style="--c:${c}"><b>${n} · ${p}</b>${t}</div>`).join("");
+let last=null;
+function bars(r){return `<div class="rows">${CATS.map(([n,p,,c])=>{const v=(r.categories||{})[n]||0;return `<div class="row" style="--c:${c}"><span>${n}</span><div class="t"><i style="width:${v/p*100}%"></i></div><b>${v}/${p}</b></div>`}).join("")}</div>`}
+function siteCard(r,i){
+  if(r.error)return `<div class="site"><h3>${esc(r.domain)}: 0 / 100, grade F</h3><p>${esc(r.error)}</p></div>`;
+  const fixes=(r.fixes||[]).map((f,k)=>`<div class="fix"><span class="pts">+${(f.points-f.earned).toFixed(0)}</span><span class="n">${k+1}. ${esc(f.check)}</span><br>${esc(f.fix)}</div>`).join("");
+  const checks=(r.items||[]).map(x=>`<div class="chk"><span class="${x.ok?"ok":"no"}">${x.ok?"✓":"✗"}</span><span>${esc(x.check)}<small>${esc(x.category)} · ${esc(x.detail)}</small></span><span>${x.earned}/${x.points}</span></div>`).join("");
+  const notes=[];const ex=r.extras||{};
+  if((ex.blocked_training_bots||[]).length)notes.push("Blocks training bots: "+ex.blocked_training_bots.join(", ")+" (doesn't affect the score).");
+  if((ex.chat_widgets||[]).length)notes.push("Chat widget: "+ex.chat_widgets.join(", ")+".");
+  return `<div class="site"><div class="grade"><div class="letter">${esc(r.grade)}</div><div><div class="score"><b>${r.score}</b> / 100 · ${esc(r.domain)}</div><p style="margin:6px 0 0">${i===0?"Your site.":"Competitor."} Checked ${esc(r.checked_at)} UTC.</p></div></div>${bars(r)}${i===0&&fixes?`<h3>What to fix first</h3>${fixes}`:""}<details><summary>All ${(r.items||[]).length} checks for ${esc(r.domain)}</summary>${checks}${notes.length?`<p class="note">${esc(notes.join(" "))}</p>`:""}</details></div>`;
+}
+function render(d){
+  last=d;const rs=d.results;$("report").style.display="block";
+  if(rs.length>1){const sorted=[...rs].sort((a,b)=>b.score-a.score);
+    $("cmp").innerHTML=`<h2>How you compare</h2><table class="cmp"><tr><th>#</th><th>Site</th><th>Score</th><th>Grade</th>${CATS.map(c=>`<th>${c[0]}</th>`).join("")}</tr>${sorted.map((r,k)=>`<tr class="${r===rs[0]?"me":""}"><td>${k+1}</td><td>${esc(r.domain)}</td><td>${r.score}</td><td>${esc(r.grade)}</td>${CATS.map(c=>`<td>${(r.categories||{})[c[0]]??0}</td>`).join("")}</tr>`).join("")}</table>`;}
+  else $("cmp").innerHTML="<h2>Your result</h2>";
+  $("sites").innerHTML=rs.map(siteCard).join("");
+  $("lead").style.display=d.lead_capture?"block":"none";
+  $("report").scrollIntoView({behavior:"smooth"});
+}
+async function runCheck(site,vs){
+  $("err").textContent="";$("go").disabled=true;$("go").textContent="Checking… (up to a minute)";
+  try{const r=await fetch(`/api/check?site=${encodeURIComponent(site)}&vs=${encodeURIComponent(vs.join(","))}`);const d=await r.json();
+    if(!r.ok)throw new Error(d.error||"Something went wrong.");render(d);
+    history.replaceState(null,"",`?site=${encodeURIComponent(site)}${vs.length?"&vs="+encodeURIComponent(vs.join(",")):""}`);}
+  catch(e){$("err").textContent=e.message||"Something went wrong."}
+  finally{$("go").disabled=false;$("go").textContent="Check";}
+}
+$("f").addEventListener("submit",e=>{e.preventDefault();runCheck($("site").value,[...document.querySelectorAll(".rv")].map(i=>i.value.trim()).filter(Boolean));});
+$("copy").onclick=()=>{navigator.clipboard.writeText(location.href);$("copied").textContent="Link copied. It re-runs the check when opened.";};
+$("print").onclick=()=>window.print();
+$("send").onclick=async()=>{const em=$("email").value.trim();if(!em)return;
+  const r=await fetch("/api/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,sites:(last?.results||[]).map(x=>({domain:x.domain,score:x.score,grade:x.grade}))})}).then(r=>r.json()).catch(()=>({ok:false}));
+  $("leadMsg").textContent=r.ok?"Thanks. You're on the list.":"That didn't go through. Try again later.";};
+const qs=new URLSearchParams(location.search);
+if(qs.get("site")){$("site").value=qs.get("site");const vs=(qs.get("vs")||"").split(",").filter(Boolean).slice(0,3);document.querySelectorAll(".rv").forEach((i,k)=>i.value=vs[k]||"");runCheck(qs.get("site"),vs);}
+</script>
+</body>
+</html>
